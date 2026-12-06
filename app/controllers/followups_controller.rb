@@ -129,6 +129,10 @@ class FollowupsController < ApplicationController
       info_request_id: @info_request.id
     })
     params_outgoing_message[:what_doing] = 'internal_review' if @internal_review
+    if params_outgoing_message[:what_doing] == 'internal_review' &&
+       @info_request.public_body.no_internal_review?
+      params_outgoing_message.delete(:what_doing)
+    end
 
     parameters = ActionController::Parameters.new(params_outgoing_message)
     parameters.permit(:body,

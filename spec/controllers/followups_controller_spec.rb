@@ -388,6 +388,22 @@ RSpec.describe FollowupsController do
       end
     end
 
+    context 'when the authority has no internal review' do
+      before do
+        request.public_body.add_tag_if_not_already_present('no_internal_review')
+      end
+
+      it 'does not send an internal review request' do
+        post :create, params: {
+          outgoing_message: dummy_message.merge(what_doing: 'internal_review'),
+          request_url_title: request.url_title,
+          incoming_message_id: message_id
+        }
+        expect(ActionMailer::Base.deliveries).to be_empty
+        expect(response).to render_template('new')
+      end
+    end
+
     context "when not logged in" do
       before do
         sign_in nil
